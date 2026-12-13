@@ -174,13 +174,17 @@ def collect_data():
 
 def generate_html(radar_data):
     json_payload = json.dumps(radar_data, ensure_ascii=False)
+    leaflet_css = "https://unpkg.com"
+    leaflet_js = "https://unpkg.com"
+    tile_url = "https://{s}about:sanitized{z}/{x}/{y}{r}.png"
+
     html = f"""<!DOCTYPE html>
 <html lang="cs">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Evropský FAI Radar</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
+  <link rel="stylesheet" href="{leaflet_css}" />
   <style>
     body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; }}
     header {{ padding: 12px 18px; background: #1e293b; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #334155; }}
@@ -200,10 +204,3 @@ def generate_html(radar_data):
       <h1>🪂 Evropský FAI Radar</h1>
       <div class="legend">💎 ≤ 2,0 m/s (olej) &nbsp;|&nbsp; 🟢 2,1–3,5 m/s &nbsp;|&nbsp; 🟡 Pozor (stín/přeháňky) &nbsp;|&nbsp; <span style="color:#94a3b8;">Akt.: {radar_data['updated']}</span></div>
     </div>
-    <div class="tabs" id="dayTabs"></div>
-  </header>
-  <div id="banner"></div>
-  <div id="map"></div>
-
-  <script src="https://unpkg.com"></script>
-  <script>
