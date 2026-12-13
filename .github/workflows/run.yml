@@ -1,0 +1,30 @@
+name: Evropsky FAI Radar
+on:
+  schedule:
+    - cron: '30 18 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Generovat mapu a poslat e-mail
+        env:
+          EMAIL_SENDER: ${{ secrets.EMAIL_SENDER }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          EMAIL_RECEIVER: ${{ secrets.EMAIL_RECEIVER }}
+          RADAR_URL: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+        run: python build_radar.py
+      - name: Publikovat aktualizovanou mapu
+        run: |
+          git config user.name "FAI Bot"
+          git config user.email "bot@github.com"
+          git add index.html
+          git commit -m "Aktualizace FAI mapy" || exit 0
+          git push
