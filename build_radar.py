@@ -18,18 +18,21 @@ MAX_UPPER_WIND_MS = 3.5   # Tvůj celkový strop horního větru v m/s (zelená 
 MIN_CLOUD_BASE_AGL = 800  # Min. výška základen nad startem (m)
 FORECAST_DAYS = 7         # 7denní výhled
 
+PGWEB_URL = "http://" + "meteoweb.pgweb.cz/termika/"
+API_URL = "https://" + "https://open-meteo.com"
+
 # ==========================================
 # EVROPSKÉ I ČESKÉ FAI OBLASTI
 # ==========================================
 SPOTS = [
     # Česko
-    {"name": "Černá hora", "region": "CZ - Krkonoše", "lat": 50.6525, "lon": 15.7419, "elev": 1260, "pgweb": "http://pgweb.cz"},
-    {"name": "Kozákov", "region": "CZ - Český ráj", "lat": 50.5932, "lon": 15.2634, "elev": 741, "pgweb": "http://pgweb.cz"},
-    {"name": "Lysá hora (Krkonoše)", "region": "CZ - Krkonoše", "lat": 50.7512, "lon": 15.4947, "elev": 1104, "pgweb": "http://pgweb.cz"},
-    {"name": "Krupka", "region": "CZ - Krušné hory", "lat": 50.6964, "lon": 13.8769, "elev": 635, "pgweb": "http://pgweb.cz"},
-    {"name": "Litoměřicko (České středohoří)", "region": "CZ - Středohoří", "lat": 50.5335, "lon": 14.1319, "elev": 380, "pgweb": "http://pgweb.cz"},
-    {"name": "Všechov (naviják)", "region": "CZ - Jižní Čechy", "lat": 49.4383, "lon": 14.6215, "elev": 493, "pgweb": "http://pgweb.cz"},
-    {"name": "Velký Lopeník", "region": "CZ - Bílé Karpaty", "lat": 48.9152, "lon": 17.7824, "elev": 873, "pgweb": "http://pgweb.cz"},
+    {"name": "Černá hora", "region": "CZ - Krkonoše", "lat": 50.6525, "lon": 15.7419, "elev": 1260, "pgweb": PGWEB_URL},
+    {"name": "Kozákov", "region": "CZ - Český ráj", "lat": 50.5932, "lon": 15.2634, "elev": 741, "pgweb": PGWEB_URL},
+    {"name": "Lysá hora (Krkonoše)", "region": "CZ - Krkonoše", "lat": 50.7512, "lon": 15.4947, "elev": 1104, "pgweb": PGWEB_URL},
+    {"name": "Krupka", "region": "CZ - Krušné hory", "lat": 50.6964, "lon": 13.8769, "elev": 635, "pgweb": PGWEB_URL},
+    {"name": "Litoměřicko (České středohoří)", "region": "CZ - Středohoří", "lat": 50.5335, "lon": 14.1319, "elev": 380, "pgweb": PGWEB_URL},
+    {"name": "Všechov (naviják)", "region": "CZ - Jižní Čechy", "lat": 49.4383, "lon": 14.6215, "elev": 493, "pgweb": PGWEB_URL},
+    {"name": "Velký Lopeník", "region": "CZ - Bílé Karpaty", "lat": 48.9152, "lon": 17.7824, "elev": 873, "pgweb": PGWEB_URL},
     # Slovensko
     {"name": "Straník", "region": "SK - Žilina", "lat": 49.2392, "lon": 18.8286, "elev": 769, "pgweb": ""},
     {"name": "Donovaly", "region": "SK - Nízké Tatry", "lat": 48.8781, "lon": 19.2253, "elev": 1360, "pgweb": ""},
@@ -49,7 +52,6 @@ def deg_to_dir(deg):
     return dirs[round(deg / 45) % 8]
 
 def fetch_forecast(lat, lon):
-    url = "https://open-meteo.com"
     params = {
         "latitude": lat,
         "longitude": lon,
@@ -61,7 +63,7 @@ def fetch_forecast(lat, lon):
         "forecast_days": FORECAST_DAYS,
         "timezone": "Europe/Prague",
     }
-    r = requests.get(url, params=params, timeout=15)
+    r = requests.get(API_URL, params=params, timeout=15)
     r.raise_for_status()
     return r.json()["hourly"]
 
@@ -174,9 +176,11 @@ def collect_data():
 
 def generate_html(radar_data):
     json_payload = json.dumps(radar_data, ensure_ascii=False)
-    leaflet_css = "https://unpkg.com"
-    leaflet_js = "https://unpkg.com"
-    tile_url = "https://{s}about:sanitized{z}/{x}/{y}{r}.png"
+    leaflet_css = "https://" + "https://unpkg.com"
+    leaflet_js = "https://" + "https://unpkg.com"
+    tile_url = "https://" + "{s}about:sanitized{z}/{x}/{y}{r}.png"
+    windy_base = "https://" + "https://windy.com"
+    flyxc_base = "https://" + "flyxc.app/?p="
 
     html = f"""<!DOCTYPE html>
 <html lang="cs">
